@@ -9,10 +9,17 @@ interface NoteCardProps {
   updatedAt: string;
 }
 
+const getPlainText = (html: string) => {
+  const temp = document.createElement('div');
+  temp.innerHTML = html;
+  return temp.textContent || temp.innerText || '';
+};
+
 export const NoteCard = ({ id, title, content, updatedAt }: NoteCardProps) => {
   const navigate = useNavigate();
   
-  const preview = content.split('\n')[0].substring(0, 100);
+  const plainContent = getPlainText(content);
+  const preview = plainContent.substring(0, 100);
   const timeAgo = formatDistanceToNow(new Date(updatedAt), { addSuffix: true });
 
   return (
@@ -36,7 +43,7 @@ export const NoteCard = ({ id, title, content, updatedAt }: NoteCardProps) => {
       <CardContent className="pt-0">
         <p className="text-sm leading-relaxed text-muted-foreground line-clamp-4 group-hover:text-foreground/70 transition-colors duration-300">
           {preview}
-          {content.length > 100 && "..."}
+          {plainContent.length > 100 && "..."}
         </p>
       </CardContent>
       

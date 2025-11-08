@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/RichTextEditor";
+import { DrawingCanvas } from "@/components/DrawingCanvas";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,7 @@ const EditNote = () => {
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showDrawing, setShowDrawing] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useAuth();
@@ -53,7 +55,7 @@ const EditNote = () => {
   };
 
   const handleUpdate = async () => {
-    if (!content.trim()) {
+    if (!content.trim() || content === '<p></p>') {
       toast.error("Please add some content to your note");
       return;
     }
@@ -64,7 +66,7 @@ const EditNote = () => {
         .from("notes")
         .update({
           title: title.trim() || null,
-          content: content.trim(),
+          content: content,
         })
         .eq("id", id);
 
@@ -77,6 +79,10 @@ const EditNote = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDrawingSave = (imageData: string) => {
+    setContent(content + `<img src="${imageData}" alt="Drawing" />`);
   };
 
   const handleDelete = async () => {
@@ -161,13 +167,18 @@ const EditNote = () => {
           onChange={(e) => setTitle(e.target.value)}
           className="mb-6 text-4xl font-display font-bold border-none shadow-none focus-visible:ring-0 px-0 placeholder:text-muted-foreground/40"
         />
-        <Textarea
-          placeholder="Start writing your thoughts..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="min-h-[calc(100vh-300px)] resize-none border-none shadow-none focus-visible:ring-0 px-0 text-lg leading-relaxed placeholder:text-muted-foreground/40"
+        <RichTextEditor
+          content={content}
+          onChange={setContent}
+          onOpenDrawing={() => setShowDrawing(true)}
         />
       </div>
+
+      <DrawingCanvas
+        open={showDrawing}
+        onClose={() => setShowDrawing(false)}
+        onSave={handleDrawingSave}
+      />
     </div>
   );
 };

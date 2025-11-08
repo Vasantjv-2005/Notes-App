@@ -4,19 +4,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { RichTextEditor } from "@/components/RichTextEditor";
+import { DrawingCanvas } from "@/components/DrawingCanvas";
 
 const NewNote = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showDrawing, setShowDrawing] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
 
   const handleSave = async () => {
-    if (!content.trim()) {
+    if (!content.trim() || content === '<p></p>') {
       toast.error("Please add some content to your note");
       return;
     }
@@ -25,7 +27,7 @@ const NewNote = () => {
     try {
       const { error } = await supabase.from("notes").insert({
         title: title.trim() || null,
-        content: content.trim(),
+        content: content,
         user_id: user?.id,
       });
 
@@ -38,6 +40,10 @@ const NewNote = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDrawingSave = (imageData: string) => {
+    setContent(content + `<img src="${imageData}" alt="Drawing" />`);
   };
 
   return (
@@ -70,13 +76,18 @@ const NewNote = () => {
           onChange={(e) => setTitle(e.target.value)}
           className="mb-6 text-4xl font-display font-bold border-none shadow-none focus-visible:ring-0 px-0 placeholder:text-muted-foreground/40"
         />
-        <Textarea
-          placeholder="Start writing your thoughts..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="min-h-[calc(100vh-300px)] resize-none border-none shadow-none focus-visible:ring-0 px-0 text-lg leading-relaxed placeholder:text-muted-foreground/40"
+        <RichTextEditor
+          content={content}
+          onChange={setContent}
+          onOpenDrawing={() => setShowDrawing(true)}
         />
       </div>
+
+      <DrawingCanvas
+        open={showDrawing}
+        onClose={() => setShowDrawing(false)}
+        onSave={handleDrawingSave}
+      />
     </div>
   );
 };

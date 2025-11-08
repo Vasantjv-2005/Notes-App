@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await signIn(email, password);
+      toast.success("Welcome back!");
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-subtle px-4 py-12">
+      <Card className="w-full max-w-md shadow-medium hover:shadow-hover transition-all duration-500 animate-scale-in rounded-3xl overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-warm opacity-5" />
+        
+        <CardHeader className="space-y-3 pt-10 pb-6 relative">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-warm flex items-center justify-center shadow-glow mb-2">
+            <span className="text-3xl font-display font-bold text-white">N</span>
+          </div>
+          <CardTitle className="text-4xl font-display font-bold text-center text-gradient">
+            Welcome Back
+          </CardTitle>
+          <CardDescription className="text-center text-base">
+            Sign in to your notes account
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pb-10 px-8 relative">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-semibold">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="h-12 rounded-xl border-2 focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-sm font-semibold">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-12 rounded-xl border-2 focus-visible:ring-2 focus-visible:ring-primary/20"
+              />
+            </div>
+            <Button 
+              type="submit" 
+              className="w-full h-12 bg-gradient-warm hover:opacity-90 hover:scale-[1.02] transition-all duration-300 shadow-medium hover:shadow-hover rounded-xl font-semibold text-base mt-6"
+              disabled={loading}
+            >
+              {loading ? "Signing in..." : "Sign In"}
+            </Button>
+          </form>
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              Don't have an account?{" "}
+              <button
+                onClick={() => navigate("/signup")}
+                className="text-primary hover:text-primary/80 font-semibold hover:underline transition-colors"
+              >
+                Sign up
+              </button>
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Login;

@@ -12,7 +12,6 @@ import {
   Heading2,
   Image as ImageIcon,
   Palette,
-  Shapes,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useState, useRef } from 'react';
@@ -20,7 +19,6 @@ import { useState, useRef } from 'react';
 interface RichTextEditorProps {
   content: string;
   onChange: (content: string) => void;
-  onOpenDrawing: () => void;
 }
 
 const COLORS = [
@@ -36,7 +34,7 @@ const COLORS = [
   '#008000',
 ];
 
-export const RichTextEditor = ({ content, onChange, onOpenDrawing }: RichTextEditorProps) => {
+export const RichTextEditor = ({ content, onChange }: RichTextEditorProps) => {
   const { user } = useAuth();
   const [showColorPicker, setShowColorPicker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -171,17 +169,6 @@ export const RichTextEditor = ({ content, onChange, onOpenDrawing }: RichTextEdi
         >
           <ImageIcon className="h-4 w-4 mr-2" />
           Add Image
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onOpenDrawing}
-          className="rounded-lg"
-        >
-          <Shapes className="h-4 w-4 mr-2" />
-          Add Drawing
         </Button>
       </div>
 

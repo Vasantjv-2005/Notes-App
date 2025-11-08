@@ -5,7 +5,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RichTextEditor } from "@/components/RichTextEditor";
-import { DrawingCanvas } from "@/components/DrawingCanvas";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +24,6 @@ const EditNote = () => {
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [showDrawing, setShowDrawing] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useAuth();
@@ -79,10 +77,6 @@ const EditNote = () => {
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleDrawingSave = (imageData: string) => {
-    setContent(content + `<img src="${imageData}" alt="Drawing" />`);
   };
 
   const handleDelete = async () => {
@@ -170,15 +164,8 @@ const EditNote = () => {
         <RichTextEditor
           content={content}
           onChange={setContent}
-          onOpenDrawing={() => setShowDrawing(true)}
         />
       </div>
-
-      <DrawingCanvas
-        open={showDrawing}
-        onClose={() => setShowDrawing(false)}
-        onSave={handleDrawingSave}
-      />
     </div>
   );
 };

@@ -7,13 +7,11 @@ import { Input } from "@/components/ui/input";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { RichTextEditor } from "@/components/RichTextEditor";
-import { DrawingCanvas } from "@/components/DrawingCanvas";
 
 const NewNote = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
-  const [showDrawing, setShowDrawing] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -40,10 +38,6 @@ const NewNote = () => {
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleDrawingSave = (imageData: string) => {
-    setContent(content + `<img src="${imageData}" alt="Drawing" />`);
   };
 
   return (
@@ -79,15 +73,8 @@ const NewNote = () => {
         <RichTextEditor
           content={content}
           onChange={setContent}
-          onOpenDrawing={() => setShowDrawing(true)}
         />
       </div>
-
-      <DrawingCanvas
-        open={showDrawing}
-        onClose={() => setShowDrawing(false)}
-        onSave={handleDrawingSave}
-      />
     </div>
   );
 };

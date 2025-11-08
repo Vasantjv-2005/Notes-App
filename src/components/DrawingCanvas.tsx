@@ -32,11 +32,13 @@ export const DrawingCanvas = ({ open, onClose, onSave }: DrawingCanvasProps) => 
       backgroundColor: '#ffffff',
     });
 
+    canvas.renderAll();
     setFabricCanvas(canvas);
     toast.success('Drawing canvas ready!');
 
     return () => {
       canvas.dispose();
+      setFabricCanvas(null);
     };
   }, [open]);
 
@@ -86,7 +88,10 @@ export const DrawingCanvas = ({ open, onClose, onSave }: DrawingCanvasProps) => 
 
   const clearCanvas = () => {
     if (!fabricCanvas) return;
-    fabricCanvas.clear();
+    // Remove all objects from canvas
+    fabricCanvas.getObjects().forEach((obj) => {
+      fabricCanvas.remove(obj);
+    });
     fabricCanvas.backgroundColor = '#ffffff';
     fabricCanvas.renderAll();
     toast.success('Canvas cleared!');
